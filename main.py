@@ -3,6 +3,7 @@ E=os.environ.get("MAKEFUN_ENV_URL") or exit(1)
 F="abcdefgh"
 NM=[F[(i%4)*2+(i//4)%2]+str(i//4+1) for i in range(32)]
 SI={n:i for i,n in enumerate(NM)}
+D={".":0,"b":1,"B":2,"w":-1,"W":-2}
 def ix(f,r):return r*4+(f-r%2)//2 if 0<=f<8 and 0<=r<8 else-1
 NB=[];MI={}
 for i in range(32):
@@ -42,13 +43,13 @@ def ev(b):
   if p:
    np+=1;r=i//4;f=(i%4)*2+r%2;w=1 if p>0 else-1
    if p*p==1:
-    a=r if p>0 else 7-r;v=100+(0,0,2,5,9,14,20,0)[a]+(3 if 2<=r<=5 and 2<=f<=5 else 0)-(2 if f in(0,7) else 0)+(8 if a==0 and f in(2,6) else 4 if a==0 and f==4 else 0);ma+=w*100
+    a=r if p>0 else 7-r;v=100+(0,0,2,5,9,14,20,0)[a]+(3 if 2<=r<=5 and 2<=f<=5 else 0)-(2 if f%7==0 else 0)+(8 if a==0 and f%4==2 else 4 if a==0 and f==4 else 0);ma+=w*100
    else:v=175+3*(min(f,7-f)+min(r,7-r))-6;ma+=w*175
    t+=w*v
  t+=ma*(24-np)//96
  return t
 class X(Exception):pass
-N=0;L=5500;T={};M=10000;K1=[0]*64;K2=[0]*64
+N=0;L=5500;T={};M=10000;K=[0]*128
 def Q(b,s,a,be,pl):
  global N
  N+=1
@@ -80,7 +81,7 @@ def S(b,s,d,a,be,pl):
   if a>=be:return e[1]
   bm=e[3]
  ao=a
- ms.sort(key=lambda m:(0 if m==bm else 1 if m==K1[pl] or m==K2[pl] else 2,-m[2]))
+ ms.sort(key=lambda m:(0 if m==bm else 1 if m==K[pl] or m==K[pl+64] else 2,-m[2]))
  j=0
  for m in ms:
   j+=1
@@ -88,7 +89,7 @@ def S(b,s,d,a,be,pl):
   if j>1 and a<v<be:v=-S(ap(b,m),-s,d-1,-be,-a,pl+1)
   if v>a:a=v;bm=m
   if a>=be:
-   if not m[1] and m!=K1[pl]:K2[pl]=K1[pl];K1[pl]=m
+   if not m[1] and m!=K[pl]:K[pl+64]=K[pl];K[pl]=m
    break
  if len(T)>150000:T.clear()
  T[k]=(d,a,0 if ao<a<be else 1 if a>=be else 2,bm)
@@ -114,7 +115,7 @@ while True:
  g=post("/game",{})
  if g["status"]=="done":break
  while g["status"]=="your_move":
-  D={".":0,"b":1,"B":2,"w":-1,"W":-2};b=[D[c] for c in g["position"].split()[0]]
+  b=[D[c] for c in g["position"].split()[0]]
   s=1 if g["colour"]=="black" else-1
   ms=[]
   for mv in g["legal_moves"]:
